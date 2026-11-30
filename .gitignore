@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# Never commit result payloads or weights; both live in the data area.
+*.safetensors
+*.pt
+*.bin
+*.npz
+results/**
+!results/.keep
+data/**
+!data/.keep
+.DS_Store

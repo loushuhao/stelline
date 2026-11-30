@@ -1,0 +1,44 @@
+# Licensing
+
+This release uses two licences, split by artifact type, because the norms differ between software and
+scholarship.
+
+## Code — non-commercial research licence (CC BY-NC 4.0)
+
+Copyright (c) 2026 the authors.
+
+The files under `src/`, `reproduce/` and any `*.py` / `*.sh` in this repository are released for non-commercial research use under Creative Commons
+Attribution-NonCommercial 4.0 International (CC BY-NC 4.0):
+
+    https://creativecommons.org/licenses/by-nc/4.0/
+
+You may share and adapt these files for non-commercial purposes, provided you give appropriate credit,
+link to the licence, and indicate whether changes were made. Any commercial use requires a separate
+written agreement with the author.
+
+This is the licence the paper states in its licence and availability paragraph; this file states the
+same terms in repository form. Where the two ever disagree, the paper's sentence and the author's
+written agreement govern.
+
+## Text, figures and archived result files — Creative Commons Attribution 4.0
+
+The manuscript text, the figures, the archived result files and the manifests are licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0):
+
+    https://creativecommons.org/licenses/by/4.0/
+
+You are free to share and adapt the material for any purpose, including commercially, provided you
+give appropriate credit, link to the licence, and indicate whether changes were made.
+
+## Third-party material
+
+The exam corpora and the pretrained weights this work measures against are **not** redistributed here.
+Each retains its own licence; `DATA.md` names the source of the archive and of each corpus. If you
+redistribute a derived archive, check those licences first: several exam corpora are research-only.
+
+## What "appropriate credit" means for the result files
+
+Each archived result file carries its own provenance inline: the configuration knobs, the code
+fingerprint at generation time, the reader identifier, the tokeniser, the library-cap settings, the
+budget, the machine and the timestamp. If you publish a derived number, cite the file and quote those
+fields; that is the credit the file is built to support.

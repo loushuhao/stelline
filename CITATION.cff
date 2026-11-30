@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this artifact, please cite the paper and, where relevant, the release itself."
+title: "Stelline: A Long-Term Memory Retrieval System Built at Ingest, by Construction"
+type: software
+version: "1.0.0"
+date-released: "2026-11-21"
+license: [CC-BY-NC-4.0, CC-BY-4.0]
+abstract: >-
+  An index-side retrieval layer for long-term memory. A query costs a table lookup: the library is cut into fixed 256-token segments, five pre-built tables describe each segment, four scoring channels read those tables with dense products, a fifth nominates neighbours over a fixed k-nearest-neighbour graph, and the candidate set is the union of all five per-segment top tens. Median query latency, over the 52 cells that record a warm-query time, is 0.570 ms against 0.98 ms for word-level scoring, 7.3 ms for the dense bi-encoder and 76.4 ms for the cross-encoder reranker, on the same host with the library already built.
+authors:
+  - name: "The Stelline authors"
+keywords:
+  - "retrieval"
+  - "long-term memory"
+  - "reproducibility"
+  - "evaluation"
+  - "segmented index"
+  - "packing policy"

@@ -1,0 +1,11 @@
+# Core evaluation harness. Pinned to the versions used for the published results.
+numpy==1.26.4
+scipy==1.13.1
+transformers==4.51.3
+tokenizers==0.21.0
+torch==2.4.1
+datasets==2.21.0
+tqdm==4.66.5
+# Needed only for the dense and cross-encoder arms:
+# sentence-transformers==3.1.1
+# FlagEmbedding==1.2.11
