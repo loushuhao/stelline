@@ -165,7 +165,7 @@ def build_method(name, tk, max_ctx=8192, kseg=None, enc=None):
         return O.Ours65(hid=MD.Hidden.get(), max_ctx=max_ctx, outer=tk)
     if name == 'v10':
         from lib65_v10 import V10
-        # ★台账 §：`V10_SEG` 可覆盖分段长度（默认 256，旧结果不变）。
+        # ★design note §：`V10_SEG` 可覆盖分段长度（默认 256，旧结果不变）。
         #   中文用 GPT-2 token 切段时每段覆盖的字符数远少于英文 ⇒ 段密度偏稀。
         return V10(seg=int(os.environ.get('V10_SEG', 256)), max_ctx=max_ctx,
                    outer=tk, enc=enc)
@@ -312,7 +312,7 @@ def main():
             print('  [resume] 读取失败 %s ⇒ 按全量重跑' % str(_e)[:80], flush=True)
             _done = {}
 
-    # 库长口径（台账：库=考试本身，不可调）：--lib-full 时库=文档全长，只受 --lib-cap 安全上限。
+    # 库长口径（design note：库=考试本身，不可调）：--lib-full 时库=文档全长，只受 --lib-cap 安全上限。
     _lib_cap = int(getattr(args, 'lib_cap', 0) or 0)
     if getattr(args, 'lib_full', False):
         args.max_ctx = _lib_cap if _lib_cap > 0 else (1 << 40)

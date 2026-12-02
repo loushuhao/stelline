@@ -130,7 +130,7 @@ class V9MaxGraph(V9Max):
         self._pin_i = self._pin_v = self._pin_i_np = self._pin_v_np = None
         self._pre_ar = None
         self.T4 = os.environ.get('V10_T4', '0') == '1'
-        # ★TOP1（台账 §93.5）：把两次全库 topk 合并成一次。topk 的成本**只由 N 决定**
+        # ★TOP1（design note §93.5）：把两次全库 topk 合并成一次。topk 的成本**只由 N 决定**
         #   （行数 1 与 19 同价、k 从 10 到 200 同价），故省掉一次调用即可省掉一个 ~23µs(小库)/~65µs(FiQA) 的常数。
         self.TOP1 = os.environ.get('V10_TOP1', '0') == '1'   # TOP1: 两次全库 topk 合并为一次
         # ★PACKK：pack 只需十来个段就能装满 budget=1280，图内 topk 的 k 直接决定这次全库 topk 的开销
@@ -537,7 +537,7 @@ class V9MaxGraph(V9Max):
             blm = self.b_qb16 @ self.BLM16.t()              # [MAXWIN,N]
             svd = _svd_all
             ALL = torch.cat([sims, W, blm, svd, sc_full.unsqueeze(0)], 0)  # 33 行
-        # ★小库安全（台账 §90）：N < TOP10 时 topk 会 "selected index k out of range"。
+        # ★小库安全（design note §90）：N < TOP10 时 topk 会 "selected index k out of range"。
         #   做法：尾部补 -inf 列凑够 TOP10 再 topk，随后把落到填充区的索引 clamp 回 [0, N-1]。
         #   重复索引对 index_fill_/池源拼接均无害（幂等/允许重复），且 N < TOP10 时池子本就是全库。
         if ALL.shape[1] < TOP10:
@@ -695,7 +695,7 @@ class V9MaxGraph(V9Max):
         #   ★捕获安全：不能用 CON[:, j1] 这种 0 维张量索引（会隐式同步），
         #     改为先算每段的查询词覆盖率向量，再用 gather 取 argmax 段的值。
         if self.LAMF:
-            # ★LAMF：λ 固定 0.5 —— 实测该"覆盖率代理"是**负向**的（台账 §50），且它还要 ~7 个 kernel。
+            # ★LAMF：λ 固定 0.5 —— 实测该"覆盖率代理"是**负向**的（design note §50），且它还要 ~7 个 kernel。
             lam = 0.5
         else:
             _nq = A[0].sum().clamp(min=1.0)
@@ -708,7 +708,7 @@ class V9MaxGraph(V9Max):
                 j1 = torch.argmax(sc_full).view(1)
                 _cov = torch.gather(_covseg, 0, j1).squeeze()
             lam = 0.5 * (1.0 - _cov)
-        # ★★2026-11-16 svd 通道权重随词法置信度收缩（台账 §326）★★
+        # ★★2026-11-16 svd 通道权重随词法置信度收缩（design note §326）★★
         #   原本是写死的 0.25（MaxSim 那项 0.3 也是写死的），与论文"融合权重是测得的
         #   词法置信度的函数、不是常数"直接矛盾。这里用**张量表达式**（不能 .item()，
         #   否则破坏 CUDA 图捕获）：w_svd = 0.25·(1−_cov)，_cov 就是 λ 用的同一个覆盖率。

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""lib65_reader_c.py —— 把 c-gpt / c-het 接成 reader（台账 §217）。
+"""lib65_reader_c.py —— 把 c-gpt / c-het 接成 reader（design note §217）。
 
 两条臂与 Qwen 读者的**唯一差别**是模型本体；prompt 模板、包内容、判分全部同一口径，
 否则读者轴就不成立。两条臂的已核实属性：
@@ -51,7 +51,7 @@ HET_ENV = {  # 逐项取自 <DATA_ROOT> 的 [CALIBER-ENV] 行
 
 
 def _restore_env(ckpt_path):
-    """按训练器 `_run_eval_only` 的同一口径复原 TABBY_* 环境（台账 §217）。
+    """按训练器 `_run_eval_only` 的同一口径复原 TABBY_* 环境（design note §217）。
 
     ★为什么必须这样做：架构由 TABBY_* 决定，漏掉任何一项（实测漏 `TABBY_TOPK=3` 与
       `TABBY_WIN_BACKEND=fused`）建出来的模型**键仍对得上、CE 却是 7.9 而不是 3.65** ——
@@ -108,7 +108,7 @@ class ReaderC:
         self.code_hash = self._code_hash()
 
     def _code_hash(self):
-        # ★每条臂的模型代码要与它 checkpoint 的 caliber.json 记录一致（台账 §217）；
+        # ★每条臂的模型代码要与它 checkpoint 的 caliber.json 记录一致（design note §217）；
         #   本文件只**记录**，不一致由调用方/门禁判定，不在这里静默兜底。
         import hashlib
         mod = 'gpt2_matrix.py' if self.kind == 'cgpt' else 'tabby8_het_train.py'
@@ -127,7 +127,7 @@ class ReaderC:
             m = GM.GPT2(vocab=50257, dim=768, layers=12, heads=12, ctx=4096,
                         ffn_ratio=3115.0 / 768.0, rope=True)
         else:
-            # ★c-het 的**生产构建路径**是 mx_build.wire + construct（台账 §217）：
+            # ★c-het 的**生产构建路径**是 mx_build.wire + construct（design note §217）：
             #   `[LIBRARY-BASE]` 日志指向 cascade_memory_fast_base，但那只是库基座；
             #   真正把 TabbyBlock/memts 记忆/het5 专家池装进 V492Model 的是
             #   `mx_build.wire(arm, layers, pool, ring)` → `pm.make_tabby8(...)`。
@@ -170,7 +170,7 @@ class ReaderC:
                        max_length=max(8, self.max_in - self.max_new))['input_ids'][0]
         return ids
 
-    # ★★2026-11-18（台账 §485）反复读守卫★★
+    # ★★2026-11-18（design note §485）反复读守卫★★
     #   现象：c-het 闭卷 100% 的预测是 "Answer concisely:\nAnswer concisely:\n…"，
     #   c-het 装库 80.8% 在"生成问题"。根因是这两条自训臂走**手写贪心解码**，
     #   而贪心只以 EOS 作停止条件 —— 一旦模型进入复读循环（OOD prompt 下极易发生），
@@ -224,7 +224,7 @@ class ReaderC:
     def answer(self, pairs, bs=1, style='v1', prefixes=None):
         """pairs: [(ctx_text, question)] → (answers, info)。
 
-        ★★ bs 必须＝1（台账 §218）。曾经为了让 c-het 快一点实现过真批处理，实测加速 4.9×，
+        ★★ bs 必须＝1（design note §218）。曾经为了让 c-het 快一点实现过真批处理，实测加速 4.9×，
           但 **bs=1 与 bs=8 的答案只有 3/8 一致**：这两条自训臂的 forward(ids) **没有 attention_mask**，
           左填充的 pad 是真 token，会参与注意力并改变 RoPE 位置 ⇒ 填充不是免费的。
           提速不能改变答案，所以这里固定 bs=1，把 4.9× 的加速放弃掉。
